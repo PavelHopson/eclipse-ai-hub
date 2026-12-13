@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { Chat } from './pages/Chat';
 import { Arena } from './pages/Arena';
@@ -14,6 +14,8 @@ import { GrowthOS } from './pages/GrowthOS';
 import { EditorStylist } from './pages/EditorStylist';
 import { DeckStudio } from './pages/DeckStudio';
 import { AIBuilder } from './pages/AIBuilder';
+import { ProjectMemory } from './pages/ProjectMemory';
+import { ProjectMemoryWorkspace } from './services/projectMemoryService';
 import { SpecGate } from './pages/SpecGate';
 import { AutomationAudit } from './pages/AutomationAudit';
 import { Settings } from './pages/Settings';
@@ -23,6 +25,14 @@ type Page = ModuleId | 'settings';
 
 const App: React.FC = () => {
   const [page, setPage] = useState<Page>('chat');
+  const [memoryWorkspace] = useState(() => new ProjectMemoryWorkspace());
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (memoryWorkspace.list().length) { event.preventDefault(); event.returnValue = ''; }
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [memoryWorkspace]);
 
   return (
     <div className="flex h-screen overflow-hidden forge-product-shell" data-visual-profile="bento-futurism">
@@ -37,6 +47,7 @@ const App: React.FC = () => {
           {page === 'editor-stylist' && <EditorStylist />}
           {page === 'deck-studio' && <DeckStudio />}
           {page === 'ai-builder' && <AIBuilder />}
+          {page === 'project-memory' && <ProjectMemory workspace={memoryWorkspace} />}
           {page === 'spec-gate' && <SpecGate />}
           {page === 'research-room' && <ResearchRoom />}
           {page === 'ads-audit' && <AdsAudit />}
